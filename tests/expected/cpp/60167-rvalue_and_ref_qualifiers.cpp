@@ -538,7 +538,7 @@ std::enable_if_t<std::is_class_v<T>&&std::is_move_constructible_v<T>, T&&> enabl
 
 template<typename T>
 auto nestedConditional(T&& t)
-->std::conditional_t<std::is_rvalue_reference_v<T&&>&&true, T&&, T&>;
+-> std::conditional_t<std::is_rvalue_reference_v<T&&>&&true, T&&, T&>;
 
 // complex lambdas
 
@@ -657,7 +657,7 @@ template<typename T>
 void genericTemplate(T&& x);
 
 template<typename T>
-auto genericReturn(T&& x)->decltype(x&&true);
+auto genericReturn(T&& x) -> decltype(x&&true);
 
 // sparen, variadics
 

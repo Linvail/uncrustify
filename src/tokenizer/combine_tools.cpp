@@ -45,8 +45,14 @@ bool can_be_full_param(Chunk *start, Chunk const *end)
          return(true);
       }
 
+      // A parameter pack name used as a parameter type is a type, and has to count as one.
+      // In 'template<typename ... Args> struct S { void f(Args a); };' the 'Args' inside the
+      // parameter list is marked CT_PARAMETER_PACK rather than CT_TYPE, so without this the loop
+      // reaches the final else, reports "no way!", and the declaration is misread as a variable
+      // definition (CT_FUNC_CTOR_VAR) instead of a prototype.
       if (  pc->Is(E_Token::CT_WORD)
-         || pc->Is(E_Token::CT_TYPE))
+         || pc->Is(E_Token::CT_TYPE)
+         || pc->Is(E_Token::CT_PARAMETER_PACK))
       {
          ++word_count;
 
@@ -56,7 +62,8 @@ bool can_be_full_param(Chunk *start, Chunk const *end)
             first_word_set = true;
          }
 
-         if (pc->Is(E_Token::CT_TYPE))
+         if (  pc->Is(E_Token::CT_TYPE)
+            || pc->Is(E_Token::CT_PARAMETER_PACK))
          {
             ++type_count;
          }
