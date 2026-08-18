@@ -841,6 +841,8 @@ void indent_text()
             log_rule_B("pp_indent_func_def");
             log_rule_B("pp_indent_case");
             log_rule_B("pp_indent_extern");
+            log_rule_B("pp_indent_namespace");
+            log_rule_B("pp_indent_class");
 
             while (  preproc_next->IsNotNullChunk()
                   && preproc_next->IsNot(E_Token::CT_NEWLINE))
@@ -864,7 +866,11 @@ void indent_text()
                        || (  preproc_next->Is(E_Token::CT_CASE)
                           && !options::pp_indent_case())
                        || (  preproc_next->Is(E_Token::CT_EXTERN)
-                          && !options::pp_indent_extern()))
+                          && !options::pp_indent_extern())
+                       || (  preproc_next->Is(E_Token::CT_NAMESPACE)
+                          && !options::pp_indent_namespace())
+                       || (  preproc_next->Is(E_Token::CT_CLASS)
+                          && !options::pp_indent_class()))
                {
                   should_indent_preproc = false;
                   break;

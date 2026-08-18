@@ -1577,6 +1577,8 @@
 60171  cpp/sp_deduction_guide_arrow.cfg                      cpp/deduction_guide.cpp
 60172  cpp/indent_paren_after_func_decl_template.cfg        cpp/indent_paren_after_func_decl_template.cpp
 60173  cpp/can_be_full_param_pack.cfg                        cpp/can_be_full_param_pack.cpp
+60174  cpp/pp_indent_namespace.cfg                          cpp/pp_indent_namespace.cpp
+60175  cpp/pp_indent_class.cfg                              cpp/pp_indent_class.cpp
 
 # global_span_num_*_lines tests (mixed lines via global fallback)
 34860  common/global_align_span_var_class_num_lines-1.cfg   cpp/align_var_class_span_num_mixed.cpp

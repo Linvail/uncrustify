@@ -4679,6 +4679,18 @@ pp_indent_func_def; // = true
 extern Option<bool>
 pp_indent_extern; // = true
 
+// Whether to indent whole namespace definitions between #if, #else, and #endif.
+// Only applies to the indent of the preprocessor that the namespace is
+// directly inside of.
+extern Option<bool>
+pp_indent_namespace; // = true
+
+// Whether to indent whole class definitions between #if, #else, and #endif.
+// Only applies to the indent of the preprocessor that the class is
+// directly inside of.
+extern Option<bool>
+pp_indent_class; // = true
+
 // How to indent braces directly inside #if, #else, and #endif.
 // Requires pp_if_indent_code=true and only applies to the indent of the
 // preprocessor that the braces are directly inside of.
