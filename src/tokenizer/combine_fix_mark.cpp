@@ -1238,6 +1238,48 @@ static Chunk const *find_assign_before_statement_end(Chunk const *pc)
 }
 
 
+/**
+ * Is pc inside the body of a function?
+ *
+ * C++ has no nested function definitions, so an operator function that appears inside one is a
+ * call rather than a declaration:
+ *
+ *    ::operator delete( block );
+ *
+ * A class or namespace body opened inside the function stops the search, so a member declaration
+ * such as `void *operator new( size_t );` in a locally defined class is still seen as one.
+ */
+static bool is_inside_function_body(Chunk const *pc)
+{
+   while (pc->GetLevel() > 0)
+   {
+      Chunk const *brace = pc->GetPrevType(E_Token::CT_BRACE_OPEN, pc->GetLevel() - 1);
+
+      if (brace->IsNullChunk())
+      {
+         break;
+      }
+
+      if (  brace->GetParentType() == E_Token::CT_CLASS
+         || brace->GetParentType() == E_Token::CT_STRUCT
+         || brace->GetParentType() == E_Token::CT_UNION
+         || brace->GetParentType() == E_Token::CT_NAMESPACE)
+      {
+         return(false);
+      }
+
+      if (  brace->GetParentType() == E_Token::CT_FUNC_DEF
+         || brace->GetParentType() == E_Token::CT_FUNC_CLASS_DEF
+         || brace->GetParentType() == E_Token::CT_LAMBDA)
+      {
+         return(true);
+      }
+      pc = brace;
+   }
+   return(false);
+} // is_inside_function_body
+
+
 void mark_function(Chunk *pc)
 {
    LOG_FUNC_ENTRY();
@@ -1520,10 +1562,15 @@ void mark_function(Chunk *pc)
       }
       else
       {
+         // An operator function with no assignment after it is a declaration, unless it sits
+         // inside a function body -- there it can only be a call, `::operator delete( p );`.
+         bool is_operator_decl = (  pc->GetParentType() == E_Token::CT_OPERATOR
+                                 && !is_inside_function_body(pc));
+
          LOG_FMT(LFCN, "%s(%d): (11) SET TO %s: orig line is %zu, orig col is %zu, text '%s'",
-                 __func__, __LINE__, (pc->GetParentType() == E_Token::CT_OPERATOR) ? "E_Token::CT_FUNC_DEF" : "E_Token::CT_FUNC_CALL",
+                 __func__, __LINE__, is_operator_decl ? "E_Token::CT_FUNC_DEF" : "E_Token::CT_FUNC_CALL",
                  pc->GetOrigLine(), pc->GetOrigCol(), pc->GetLogText());
-         pc->SetType((pc->GetParentType() == E_Token::CT_OPERATOR) ? E_Token::CT_FUNC_DEF : E_Token::CT_FUNC_CALL);
+         pc->SetType(is_operator_decl ? E_Token::CT_FUNC_DEF : E_Token::CT_FUNC_CALL);
       }
    }
    LOG_FMT(LFCN, "%s(%d): Check for C++ function def, text is '%s', orig line is %zu, orig col is %zu, type is %s\n",
