@@ -2703,7 +2703,13 @@ void indent_text()
                // Skip any continuation indents
                size_t idx = (!frm.empty()) ? frm.size() - 2 : 0;
 
+               // CT_PP_IF_INDENT and CT_PP_REGION_INDENT are the dummy frames pp_if_indent_code
+               // pushes for the body of a #if. They carry a real indent, not a continuation one,
+               // so stopping on them is what keeps a call split across lines inside a #if from
+               // losing a level per #if it sits in.
                while (  (  (  idx > 0
+                           && frm.at(idx).GetOpenToken() != E_Token::CT_PP_IF_INDENT
+                           && frm.at(idx).GetOpenToken() != E_Token::CT_PP_REGION_INDENT
                            && frm.at(idx).GetOpenToken() != E_Token::CT_BRACE_OPEN
                            && frm.at(idx).GetOpenToken() != E_Token::CT_VBRACE_OPEN
                            && frm.at(idx).GetOpenToken() != E_Token::CT_PAREN_OPEN

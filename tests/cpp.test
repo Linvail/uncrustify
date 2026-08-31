@@ -1701,3 +1701,4 @@
 34965  cpp/sp_for_nested.cfg                                cpp/sp_for_nested.cpp
 34966  cpp/bool_and_sizeof.cfg                              cpp/bool_and_sizeof.cpp
 34967  cpp/operator_delete_call.cfg                         cpp/operator_delete_call.cpp
+34968  cpp/pp_if_indent_func_call_param.cfg                 cpp/pp_if_indent_func_call_param.cpp
